@@ -210,6 +210,7 @@
     box-shadow:inset 0 0 0 2px var(--glow-color),0 0 18px rgba(var(--glow-rgb),.35)}
   .tile.leaf{cursor:default}
   .tile-nm{font-size:12px;font-weight:600;color:#06080b;line-height:1.2}
+  .tile-co{font-weight:400;opacity:.7;margin-left:5px;font-size:11px}
   .tile-meta{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
   .tile-val{font-family:var(--mono);font-size:13px;font-weight:600;color:#06080b;font-variant-numeric:tabular-nums}
   .tile-sub{font-family:var(--mono);font-size:11px;color:rgba(6,8,11,.6)}
@@ -734,6 +735,7 @@ const MACRO_TOOLTIPS={
 };
 let LANG=localStorage.getItem('flg_lang')||'es';
 function tr(key){return(I18N[LANG]&&I18N[LANG][key])!=null?I18N[LANG][key]:(I18N.es[key]||key);}
+const COMPANY={EOG:'EOG Resources',DVN:'Devon Energy',FANG:'Diamondback Energy',COP:'ConocoPhillips',OXY:'Occidental',SLB:'Schlumberger',HAL:'Halliburton',BKR:'Baker Hughes',KMI:'Kinder Morgan',WMB:'Williams Cos.',OKE:'ONEOK',ET:'Energy Transfer',MPC:'Marathon Petroleum',VLO:'Valero',PSX:'Phillips 66',XOM:'Exxon Mobil',CVX:'Chevron',NVDA:'NVIDIA',AVGO:'Broadcom',AMD:'AMD',TXN:'Texas Instruments',INTC:'Intel',MSFT:'Microsoft',ORCL:'Oracle',CRM:'Salesforce',ADBE:'Adobe',AAPL:'Apple',DELL:'Dell',HPQ:'HP Inc.',JPM:'JPMorgan Chase',BAC:'Bank of America',WFC:'Wells Fargo',C:'Citigroup',GS:'Goldman Sachs',MS:'Morgan Stanley',SCHW:'Charles Schwab','BRK.B':'Berkshire Hathaway',PGR:'Progressive',MET:'MetLife',LLY:'Eli Lilly',UNH:'UnitedHealth',JNJ:'Johnson & Johnson',PFE:'Pfizer',MRK:'Merck',AMZN:'Amazon',TSLA:'Tesla',HD:'Home Depot',MCD:"McDonald's",NKE:'Nike',PG:'Procter & Gamble',KO:'Coca-Cola',WMT:'Walmart',COST:'Costco',CAT:'Caterpillar',GE:'GE Aerospace',UNP:'Union Pacific',BA:'Boeing',HON:'Honeywell',LIN:'Linde',FCX:'Freeport-McMoRan',NEM:'Newmont',NUE:'Nucor',NEE:'NextEra Energy',DUK:'Duke Energy',SO:'Southern Co.',D:'Dominion Energy',AMT:'American Tower',PLD:'Prologis',EQIX:'Equinix',O:'Realty Income',GOOGL:'Alphabet',META:'Meta Platforms',NFLX:'Netflix',DIS:'Disney',BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',UNI:'Uniswap',AAVE:'Aave',USDT:'Tether',USDC:'USD Coin'};
 function trName(name){const e=NAME_MAP[name];return e&&LANG!=='es'?(e[LANG]||name):name;}
 function trRiskState(state){const e=RISK_STATE_MAP[state];return e?(e[LANG]||state):state;}
 function applyI18n(){
@@ -894,7 +896,7 @@ function renderHeatmap(){
     `;
 
     tile.innerHTML=`
-      <div class="tile-nm">${trName(k.name)}</div>
+      <div class="tile-nm">${trName(k.name)}${isLeaf&&COMPANY[k.name]?`<span class="tile-co">${COMPANY[k.name]}</span>`:''}</div>
       <div class="tile-meta">
         <span class="tile-val">${fmtMetric(metric,k)}</span>
         <span class="tile-sub">${isLeaf?'':'▸'}</span>
