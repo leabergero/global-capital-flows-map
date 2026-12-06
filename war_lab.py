@@ -66,6 +66,26 @@ PICO = 97.0                 # percentil que define un "evento"
 VENTANA_EVENTO = 20         # días hábiles posteriores al pico
 DIAS_ANIO = 252
 
+# Noticias geopolíticas para marcar en el gráfico temporal. Lista CURADA a mano
+# (el CSV del AI-GPR no trae titulares): fecha del hecho y rótulo. No se marca
+# por haber pasado, sino porque el índice CRUDO saltó — `noticias()` mide el
+# salto y descarta las que no lo movieron. Agregar acá las nuevas.
+NOTICIAS = [
+    ("2019-06-13", "Ataques a petroleros en el Golfo de Omán"),
+    ("2020-01-03", "EE.UU. mata a Soleimani"),
+    ("2021-08-15", "Caída de Kabul"),
+    ("2022-02-24", "Rusia invade Ucrania"),
+    ("2023-02-02", "Globo espía chino sobre EE.UU."),
+    ("2023-10-07", "Ataque de Hamás a Israel"),
+    ("2024-07-13", "Atentado contra Trump"),
+    ("2024-12-08", "Cae el régimen de Assad"),
+    ("2025-06-13", "Israel ataca Irán"),
+    ("2025-06-22", "EE.UU. bombardea instalaciones nucleares de Irán"),
+    ("2026-01-03", "Operación de EE.UU. en Venezuela"),
+    ("2026-02-28", "Ataques de EE.UU. e Israel contra Irán"),
+]
+SALTO_MIN = 1.5     # pico crudo / mediana de los 30 días previos
+
 
 # ---------------------------------------------------------------------------
 # Datos
@@ -274,6 +294,30 @@ def roro_vs_gpr(df):
     }
 
 
+def noticias(desde, salto_min=SALTO_MIN):
+    """
+    Noticias de NOTICIAS que movieron el índice: pico del GPR crudo en los 7
+    días siguientes contra la mediana de los 30 días previos. Las que no
+    llegan a `salto_min` no se marcan — el gráfico no afirma un efecto que el
+    dato no muestra.
+    """
+    raw = gpr_store.serie()["raw"]
+    out = []
+    for fecha, texto in NOTICIAS:
+        f = pd.Timestamp(fecha)
+        if f < pd.Timestamp(desde):
+            continue
+        antes = raw[f - pd.Timedelta(days=30):f - pd.Timedelta(days=1)]
+        despues = raw[f:f + pd.Timedelta(days=7)]
+        if len(antes) < 20 or despues.empty:
+            continue                     # sin dato todavía (retraso ~5 días)
+        salto = float(despues.max() / antes.median())
+        if salto >= salto_min:
+            out.append({"date": fecha, "text": texto, "salto": round(salto, 1),
+                        "pico": round(float(despues.max()), 0)})
+    return out
+
+
 def serie_grafico(df, años=8):
     """Serie para el gráfico temporal: percentil GPR y RORO, submuestreada."""
     d = df.iloc[-int(años * DIAS_ANIO):][["gpr_pct", "roro"]].dropna()
@@ -288,7 +332,7 @@ def analizar():
     """Todo el análisis en un dict listo para servir como JSON."""
     df = dataset()
     ult = gpr_store.latest()
-    return {
+    out = {
         "meta": {
             "desde": df.index[0].date().isoformat(),
             "hasta": df.index[-1].date().isoformat(),
@@ -303,6 +347,8 @@ def analizar():
         "roro_gpr": roro_vs_gpr(df),
         "serie": serie_grafico(df),
     }
+    out["noticias"] = noticias(out["serie"][0]["date"]) if out["serie"] else []
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -336,6 +382,11 @@ def _self_check():
     print("\nbeta al shock (pb por 1σ, t-stat):")
     for f in r["betas"]:
         print(f"  {f['name']:<16} {f['beta_bp']:>7.1f} pb   t={f['t']:>6.2f}")
+    # toda noticia marcada debe haber movido el índice
+    assert all(n["salto"] >= SALTO_MIN for n in r["noticias"])
+    print("\nnoticias marcadas (pico crudo / mediana 30d previa):")
+    for n in r["noticias"]:
+        print(f"  {n['date']}  x{n['salto']:<4}  {n['text']}")
     rg = r["roro_gpr"]
     print(f"\nRORO vs GPR: corr niveles={rg['corr_niveles']}  "
           f"cambios={rg['corr_cambios']}  (n={rg['n']})")

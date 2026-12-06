@@ -322,6 +322,10 @@ el histórico de shares/AUM de un ETF, así que se construye **hacia adelante**:
     es la más negativa de las once;
   - RORO y GPR son **casi ortogonales** (corr 0,035 niveles / −0,02 cambios).
     Es un resultado, no un bug: el índice aporta info que el RORO no tiene.
+- El gráfico temporal marca **noticias** (`war_lab.NOTICIAS`, lista curada a
+  mano: el CSV no trae titulares). Solo se dibujan las que movieron el índice:
+  pico crudo en los 7 días siguientes ≥ 1,5× la mediana de los 30 previos
+  (`noticias()`). Noticias nuevas → agregarlas a la lista.
 - El gauge va en **su propia tarjeta** de la fila de estado (separado del
   régimen), y su tooltip es `position:fixed` colgado del `<body>` (`#gprTip`,
   ubicado por JS): dentro de la tarjeta quedaba recortado por los paneles vecinos.

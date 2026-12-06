@@ -45,6 +45,11 @@
     padding:18px 20px;margin-bottom:var(--gap);animation:fadeIn .45s ease-out both}
   .panel-title{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;
     text-transform:uppercase;color:var(--text);display:block;margin-bottom:6px}
+  div.nw{border-radius:3px;padding:0 4px;margin:0 -4px;transition:background .12s,color .12s}
+  div.nw.on{background:rgba(242,181,68,.14);color:#f2b544}
+  g.nw.on circle{stroke:#f2b544;fill:#3a2e14}
+  g.nw.on line:first-of-type{stroke:#f2b544;opacity:.9}
+  g.nw.on text{fill:#f2b544}
   .panel-sub{font-size:12px;color:var(--muted);margin-bottom:16px;max-width:900px}
   .panel-sub b{color:var(--text);font-weight:600}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
@@ -115,13 +120,20 @@ const NIVEL={very_low:['MUY BAJO',C.green],low:['BAJO',C.green],moderate:['MODER
              high:['ALTO',C.red],critical:['CRÍTICO',C.red]};
 const fmt=(v,d=1)=>(v>=0?'+':'')+v.toFixed(d);
 const cls=v=>v>0?'pos':v<0?'neg':'dim';
+// noticias: pasar sobre el marcador del gráfico resalta su fila en la lista
+// (y al revés); delegado en document porque el panel se re-renderiza
+['mouseover','mouseout'].forEach(ev=>document.addEventListener(ev,e=>{
+  const g=e.target.closest&&e.target.closest('.nw'); if(!g)return;
+  document.querySelectorAll(`.nw[data-k="${g.dataset.k}"]`).forEach(el=>el.classList.toggle('on',ev==='mouseover'));
+}));
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
 /* ---------- gráfico 1: serie temporal GPR + RORO ---------- */
-function serieChart(serie){
+function serieChart(serie,news=[]){
   // B=46 reserva DOS filas bajo el eje: años y leyenda. Con una sola fila, el
-  // primer año caía justo encima del texto de la leyenda.
-  const W=1240,H=280,L=44,R=52,T=14,B=46;
+  // primer año caía justo encima del texto de la leyenda. T=40 reserva dos
+  // filas arriba para los marcadores numerados de noticias.
+  const W=1240,H=306,L=44,R=52,T=40,B=46;
   const n=serie.length; if(!n) return '';
   const x=i=>L+i/(n-1)*(W-L-R);
   const yG=v=>T+(100-v)/100*(H-T-B);              // percentil 0..100
@@ -138,6 +150,19 @@ function serieChart(serie){
   const path=(f,acc)=>serie.map((d,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${f(acc(d)).toFixed(1)}`).join('');
   s+=`<path d="${path(yR,d=>d.roro)}" fill="none" stroke="${C.purple}" stroke-width="1.2" opacity=".75"/>`;
   s+=`<path d="${path(yG,d=>d.gpr)}" fill="none" stroke="${C.amber}" stroke-width="1.6"/>`;
+  // noticias: línea en la fecha + número arriba; si dos caen pegadas, la
+  // segunda sube de fila para no taparse
+  let lastX=-99,row=0;
+  news.forEach((nw,k)=>{
+    let i=serie.findIndex(d=>d.date>=nw.date); if(i<0)i=n-1;
+    const nx=x(i); row=(nx-lastX<20)?1-row:0; lastX=nx;
+    const cy=row?12:28;
+    s+=`<g class="nw" data-k="${k}" style="cursor:pointer"><title>${nw.date} · ${esc(nw.text)} · índice crudo ×${nw.salto}</title>
+      <line x1="${nx}" y1="${cy+7}" x2="${nx}" y2="${H-B}" stroke="#e7eaf0" stroke-width="1" stroke-dasharray="2 3" opacity=".35"/>
+      <line x1="${nx}" y1="${cy}" x2="${nx}" y2="${H-B}" stroke="transparent" stroke-width="9"/>
+      <circle cx="${nx}" cy="${cy}" r="7" fill="${C.surface2}" stroke="#e7eaf0" stroke-width="1" opacity=".9"/>
+      <text x="${nx}" y="${cy+3}" fill="#e7eaf0" font-size="8.5" text-anchor="middle" font-family="var(--mono)">${k+1}</text></g>`;
+  });
   // años
   let prev='';
   serie.forEach((d,i)=>{const y=d.date.slice(0,4);
@@ -229,7 +254,10 @@ function render(d){
   <div class="panel">
     <span class="panel-title">riesgo geopolítico vs régimen de mercado · ${d.meta.desde.slice(0,4)}→${d.meta.hasta.slice(0,4)}</span>
     <div class="panel-sub">Banda roja = percentil ≥ 90 (riesgo alto).</div>
-    ${serieChart(d.serie)}
+    ${serieChart(d.serie,d.noticias||[])}
+    ${(d.noticias||[]).length?`<div class="panel-sub" style="margin:10px 0 0;font-family:var(--mono);font-size:11px;columns:2;max-width:none">
+      ${d.noticias.map((nw,k)=>`<div class="nw" data-k="${k}">${k+1} · ${nw.date} · ${esc(nw.text)} <span style="color:${C.amber}">×${nw.salto}</span></div>`).join('')}
+      <div style="margin-top:6px">×N = pico del AI-GPR crudo en la semana / mediana del mes previo. Contexto, no causa de los flujos.</div></div>`:''}
   </div>
 
   <div class="grid2">
