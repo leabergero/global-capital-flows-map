@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/claude-theme.css">
+<script src="/claude-theme.js"></script>
 <style>
   /* Diseño "terminal institucional": fondo OLED, superficies en capas,
      color reservado al dato (verde/rojo/ámbar), glow solo en LEDs de estado. */
@@ -290,6 +292,7 @@
       </div>
     </div>
     <span class="clock" id="clock"></span>
+    <button class="piel-btn" id="pielBtn" aria-pressed="false"><i aria-hidden="true"></i>Theme Claude</button>
     <div class="lang-switch" id="langSwitch">
       <button data-lang="es" title="Español" aria-label="Español">ES</button>
       <button data-lang="en" title="English" aria-label="English">EN</button>
@@ -448,6 +451,9 @@
 const C={bg:'#0a0c10',surface:'#11141a',surface2:'#181c24',border:'#232833',
   text:'#e7eaf0',muted:'#8c95a8',blue:'#5aa2ff',green:'#2fd49a',amber:'#f2b544',
   purple:'#a78bfa',red:'#ff5d6e',greenDim:'#1f4d3c',redDim:'#5a2730'};
+// Colores desde las variables CSS: así el SVG sigue al theme (Claude u original).
+{const cs=getComputedStyle(document.documentElement);for(const k in C){const v=cs.getPropertyValue('--'+k).trim();if(v)C[k]=v}}
+
 
 /* ---- i18n: español / inglés / alemán ---- */
 const LOCALE_TAG={es:'es-ES',en:'en-US',de:'de-DE'};
@@ -882,7 +888,7 @@ function renderHeatmap(){
 
     // Determinar color de glow (verde si positivo, rojo si negativo)
     const glowCol=t>=0?'#2fd49a':'#ff5d6e';
-    const glowRgb=t>=0?'47, 212, 154':'255, 93, 110';
+    const glowRgb=h2r(t>=0?C.green:C.red).join(', ');
 
     const tile=document.createElement('div');
     const className='tile'+(isLeaf?' leaf':'')+(Math.abs(t)<0.22?' dim':'');

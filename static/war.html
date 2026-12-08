@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/claude-theme.css">
+<script src="/claude-theme.js"></script>
 <style>
   /* mismos tokens que index.html */
   :root{
@@ -95,6 +97,7 @@
       <span class="logo-txt"><span class="brand">war lab</span><h1>Global Flow Matrix</h1></span>
     </a>
     <a class="back" href="/">← volver al terminal</a>
+    <button class="piel-btn" id="pielBtn" aria-pressed="false"><i aria-hidden="true"></i>Theme Claude</button>
   </header>
 
   <div class="intro">
@@ -116,6 +119,9 @@
 <script>
 const C={green:'#2fd49a',red:'#ff5d6e',amber:'#f2b544',blue:'#5aa2ff',purple:'#a78bfa',
          muted:'#8c95a8',border:'#232833',surface2:'#181c24'};
+// Colores desde las variables CSS: así el SVG sigue al theme (Claude u original).
+{const cs=getComputedStyle(document.documentElement);for(const k in C){const v=cs.getPropertyValue('--'+k).trim();if(v)C[k]=v}}
+
 const NIVEL={very_low:['MUY BAJO',C.green],low:['BAJO',C.green],moderate:['MODERADO',C.amber],
              high:['ALTO',C.red],critical:['CRÍTICO',C.red]};
 const fmt=(v,d=1)=>(v>=0?'+':'')+v.toFixed(d);

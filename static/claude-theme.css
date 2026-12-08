@@ -1,0 +1,37 @@
+/* ═══ Theme Claude ═════════════════════════════════════════════════════
+   Mismo theme que portfolio-analyzer (web/lab-claude.css), tokens de
+   ~/Vídeos/UX-UI/claude-theme.css (CDS de claude.ai, 7 dic 2026) volcados a
+   las variables del terminal. Cuelga de data-piel="claude" en <html>, que pone
+   el script del <head> según localStorage "flg_piel" (arranca prendido).
+   Solo oscuro: el terminal no tiene modo claro.
+
+   Hex opaco, sin light-dark() ni rgb(… / a): el JS lee estas variables para
+   pintar el SVG (objeto C) y el valor tiene que servir tal cual. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+
+:root[data-piel="claude"]{
+  --bg:#191919; --surface:#1E1F1E; --surface2:#252525; --surface3:#303131;
+  --border:#303030; --border2:#3D3D3D;
+  --text:#EFEFEF; --muted:#9C9C9C; --faint:#757575;
+  --blue:#6BAAF1; --green:#53C457; --amber:#E59D06; --purple:#A89AF0; --red:#F59190;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:"Inter",system-ui,"Segoe UI",Roboto,sans-serif;
+  --r:16px;
+  color-scheme:dark;
+}
+/* Plano como claude.ai: sin los halos del fondo; barra y cinta con el gris del theme. */
+[data-piel="claude"] body{background:var(--bg)}
+[data-piel="claude"] .topbar{background:rgba(25,25,25,.85)}
+[data-piel="claude"] .ticker{background:rgba(30,31,30,.6)}
+[data-piel="claude"] ::selection{background:rgba(39,127,223,.5)}
+[data-piel="claude"] .seg,[data-piel="claude"] .lang-switch,[data-piel="claude"] .back{border-radius:999px}
+[data-piel="claude"] .seg .ind,[data-piel="claude"] .seg button{border-radius:999px}
+
+/* Botón que prende/apaga la piel. Sin [data-piel]: tiene que verse también apagado. */
+.piel-btn{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--border);
+  border-radius:999px;color:var(--faint);font-family:var(--mono);font-size:11px;font-weight:600;
+  padding:5px 11px;cursor:pointer;transition:color .15s,border-color .15s;white-space:nowrap}
+.piel-btn:hover{color:var(--text);border-color:var(--border2)}
+.piel-btn i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--faint)}
+.piel-btn[aria-pressed="true"]{color:var(--muted)}
+.piel-btn[aria-pressed="true"] i{background:#D97656;border-color:#D97656}
